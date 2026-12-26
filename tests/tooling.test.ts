@@ -580,6 +580,8 @@ test('editor extension: VS Code grammar, configuration and snippets are valid', 
     assert.ok(logo.includes('viewBox="0 0 527 128"'), `${name} should be the horizontal wordmark`);
     assert.ok(logo.includes('#E5243F') && logo.includes('#8E0B21'), `${name} should use the drop gradient`);
     assert.ok(logo.includes(textFill), `${name} should use text fill ${textFill}`);
+    assert.ok(logo.includes('id="mcore"') && logo.includes('mask="url(#mcore)"'), `${name} should use the core mark (inner drop cutout)`);
+    assert.ok(!logo.includes('id="mw"') && !logo.includes('id="gw"'), `${name} should not use the old wide-braces mask`);
   }
   for (const name of ['braces.svg', 'prompt.svg']) {
     const alt = fs.readFileSync(path.join(ROOT, 'assets', 'alternates', name), 'utf8');

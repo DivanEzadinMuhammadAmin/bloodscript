@@ -7,8 +7,8 @@ Everything that makes up BloodScript's shipped visual identity. Clean, metadata-
 | File | Description | Used by |
 | --- | --- | --- |
 | [`icon.svg`](icon.svg) | **Master mark — the core logo:** gradient drop (`#E5243F` → `#8E0B21`) with `{ }` braces and an inner drop cut out (976 bytes) | Base for the 16px file icons and the extension icon |
-| [`logo-light.svg`](logo-light.svg) | Horizontal wordmark, dark text (`#17131A`) for light backgrounds (527×128) | `README.md` header (light mode) |
-| [`logo-dark.svg`](logo-dark.svg) | Horizontal wordmark, light text (`#F6F1F2`) for dark backgrounds (527×128) | `README.md` header (dark mode), `social-preview.png` |
+| [`logo-light.svg`](logo-light.svg) | Horizontal wordmark with the **core** mark, dark text (`#17131A`) for light backgrounds (527×128) | `README.md` header (light mode) |
+| [`logo-dark.svg`](logo-dark.svg) | Horizontal wordmark with the **core** mark, light text (`#F6F1F2`) for dark backgrounds (527×128) | `README.md` header (dark mode), `social-preview.png` |
 | [`icon-tile.svg`](icon-tile.svg) | Core mark on a white rounded tile (`rx="26"`) | Source for `editors/vscode/icon.png` (128×128) |
 | [`social-preview.png`](social-preview.png) | 1280×640 GitHub repository social preview | GitHub **Settings → Social preview** |
 | [`alternates/braces.svg`](alternates/braces.svg) | Alternate mark: centered `{ }` cutout drop | Optional / reference |
