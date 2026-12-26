@@ -1,7 +1,12 @@
 <p align="center">
+  <strong>Bismillah ir-Rahman ir-Rahim</strong><br />
+  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+</p>
+
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
-    <img src="assets/logo-light.svg" width="440" alt="BloodScript" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DivanEzadinMuhammadAmin/bloodscript/3114c72be1b0db0b9f8e66b8829facbfe00fa6db/assets/logo-dark.svg" />
+    <img src="https://raw.githubusercontent.com/DivanEzadinMuhammadAmin/bloodscript/3114c72be1b0db0b9f8e66b8829facbfe00fa6db/assets/logo-light.svg" width="440" alt="BloodScript" />
   </picture>
 </p>
 
