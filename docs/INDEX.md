@@ -38,9 +38,7 @@ Start here: **[overview.md](overview.md) — What is BloodScript?** (pitch, arch
 | [../assets/social-preview.png](../assets/social-preview.png) | 1280×640 GitHub repository social preview |
 | [../assets/icon-tile.svg](../assets/icon-tile.svg) | White rounded tile with the core mark; source of `editors/vscode/icon.png` |
 | [../assets/alternates/](../assets/alternates/) | Alternate marks: centered `{}` braces and terminal `>_` prompt drop |
-| [../assets/newlogos/](../assets/newlogos/) | Original supplied SVGs for the current logo set, kept untouched with their C2PA metadata (`bloodscript-core.svg`, `-braces.svg`, `-prompt.svg`, `-logo-light.svg`, `-logo-dark.svg`) |
-| [../assets/source/old/](../assets/source/old/) | Previous logo drafts kept for reference (old drop-with-braces files) |
-| [../assets/README.md](../assets/README.md) | Brand asset map: shipping files, originals and alternates |
+| [../assets/README.md](../assets/README.md) | Brand asset map: shipping files and alternates (the original supplied files and old drafts are local-only, gitignored archives) |
 | [VS Code extension VSIX](https://github.com/DivanEzadinMuhammadAmin/bloodscript/releases/latest) | Packaged extension (`bloodscript-0.1.0.vsix`) as a GitHub Releases asset; built artifact, not committed |
 
 ## Examples

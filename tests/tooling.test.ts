@@ -566,7 +566,7 @@ test('editor extension: VS Code grammar, configuration and snippets are valid', 
   assert.ok(fs.existsSync(path.join(ROOT, 'editors', 'README.md')));
 
   // Brand assets (core redesign): master mark, horizontal light/dark logos, tile, core-derived 16px file
-  // icons, icon theme, 128x128 extension PNG, social preview and original source drafts.
+  // icons, icon theme, 128x128 extension PNG and social preview. Original source drafts are local-only.
   const master = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'), 'utf8');
   assert.ok(master.length < 1500, `master icon should be small/clean, got ${master.length} bytes`);
   assert.equal((master.match(/<metadata|c2pa/gi) ?? []).length, 0, 'master icon must not embed metadata');
@@ -586,14 +586,7 @@ test('editor extension: VS Code grammar, configuration and snippets are valid', 
     assert.ok(alt.length < 1500 && alt.includes('viewBox="0 0 128 128"') && alt.includes('#E5243F'), `alternate ${name} should be clean`);
     assert.equal((alt.match(/<metadata|c2pa/gi) ?? []).length, 0);
   }
-  for (const rel of [
-    'newlogos/bloodscript-core.svg', 'newlogos/bloodscript-braces.svg', 'newlogos/bloodscript-prompt.svg',
-    'newlogos/bloodscript-logo-dark.svg', 'newlogos/bloodscript-logo-light.svg',
-    'source/old/bloodscript-v2-cutout.svg', 'source/old/bloodscript-v2.svg',
-    'README.md',
-  ]) {
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', rel)), `missing brand source asset ${rel}`);
-  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'README.md')), 'missing brand asset README');
   const social = fs.readFileSync(path.join(ROOT, 'assets', 'social-preview.png'));
   assert.deepEqual([...social.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'social preview must be a PNG');
   assert.equal(social.readUInt32BE(16), 1280, 'social preview width');

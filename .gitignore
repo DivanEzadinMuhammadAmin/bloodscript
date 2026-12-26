@@ -28,6 +28,10 @@ examples/server/journal/uploads/*
 # Landing page is kept local for now (not part of the public repository)
 website/
 
+# Original brand files and old logo drafts are kept locally only (not part of the public repository)
+assets/newlogos/
+assets/source/old/
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db

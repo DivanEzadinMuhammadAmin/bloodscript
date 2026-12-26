@@ -170,7 +170,6 @@ bloodscript/
 ├─ editors/                   vscode/ · prism/ · highlightjs/ · shiki/ · linguist/ · README.md
 ├─ assets/                    icon.svg (core mark) · logo-light.svg · logo-dark.svg · icon-tile.svg
 │                             social-preview.png · README.md · alternates/ (braces, prompt)
-│                             newlogos/ (original new logo SVGs) · source/old/ (previous drafts)
 ├─ scripts/                   setup.ps1 · env.ps1 · bench-server.ts · soak-server.ts
 ├─ tests/                     compiler, phase13, tooling, bhtml, hardening, js-backend, web, wasmweb,
 │                             server, browser (Playwright), e2e  — 161 tests

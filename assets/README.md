@@ -1,6 +1,6 @@
 # Brand assets
 
-Everything that makes up BloodScript's visual identity, including the original SVG drafts.
+Everything that makes up BloodScript's shipped visual identity. Clean, metadata-free files only are committed here.
 
 ## Shipping files (clean — no embedded metadata)
 
@@ -16,11 +16,13 @@ Everything that makes up BloodScript's visual identity, including the original S
 
 File-extension icons for `.bs`, `.bloodscript` and `.bhtml` are derived from the core mark and live with the VS Code extension: `editors/vscode/icons/bloodscript-file.svg` (default, gradient `#E5243F` → `#8E0B21`), `bloodscript-file-light.svg` (`#E5243F` → `#A4132A`) and `bloodscript-file-dark.svg` (`#FF6B78` → `#E5243F`). They are redrawn for crisp 16px display (pixel-aligned braces + inner drop cutouts).
 
-## Original sources
+## Original sources (local only — ignored by git)
 
-| Folder | Contents |
+The reference archives below stay in the local working copy but are **not committed** to the public repository (see `.gitignore`):
+
+| Local folder | Contents |
 | --- | --- |
-| [`newlogos/`](newlogos/) | **Original supplied files for the current logo set** (with embedded C2PA metadata, untouched): `bloodscript-core.svg`, `bloodscript-braces.svg`, `bloodscript-prompt.svg`, `bloodscript-logo-light.svg`, `bloodscript-logo-dark.svg`. `icon.svg`, `logo-light.svg`, `logo-dark.svg` and `alternates/*` are the cleaned versions of these. |
-| [`source/old/`](source/old/) | Previous logo drafts kept for reference (drop with centered braces, older file-icon drafts): `bloodscript-v2-cutout.svg`, `bloodscript-v2.svg`, `bloodscript-file-dark.svg`, `bloodscript-file-light.svg`. |
+| `newlogos/` | **Original supplied files for the current logo set** (with embedded C2PA metadata, untouched): `bloodscript-core.svg`, `bloodscript-braces.svg`, `bloodscript-prompt.svg`, `bloodscript-logo-light.svg`, `bloodscript-logo-dark.svg`. `icon.svg`, `logo-light.svg`, `logo-dark.svg` and `alternates/*` are the cleaned versions of these. |
+| `source/old/` | Previous logo drafts kept for reference (drop with centered braces, older file-icon drafts): `bloodscript-v2-cutout.svg`, `bloodscript-v2.svg`, `bloodscript-file-dark.svg`, `bloodscript-file-light.svg`. |
 
 Cleaning only strips the embedded C2PA `<metadata>` / `xmlns:c2pa` blocks and collapses whitespace; the artwork is unchanged.
