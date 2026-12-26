@@ -97,6 +97,22 @@ Everything outside the tags is plain HTML/CSS/JS. `page("views/x.bhtml")` is com
 
 Ways to build a website (JS-backend app, WASM web app, server inline HTML, `render()` templates, `.bhtml` pages, static/API+SPA, hybrid) are compared in [docs/overview.md](docs/overview.md).
 
+### Environment variables (server mode)
+
+Native server programs read configuration with `env("NAME")` (available inside handlers and `.bhtml` page code):
+
+```bloodscript
+function home(): void {
+    res.text("hello " + env("APP_NAME"));
+}
+```
+
+- `env(name)` returns the value read **once at startup** as a string (`""` if unset). Restart the server after changing a variable.
+- **Terminal only:** `$env:APP_NAME = "BloodScript"` before `bloodscript serve ...` — lasts for that PowerShell session only.
+- **System / user environment variables:** add `APP_NAME` in Windows **System Properties → Environment Variables**, or run `setx APP_NAME "BloodScript"`. Variables added there are inherited by servers started from **new** terminals/processes. For a running server, restart it from a new terminal after setting them.
+- **Built-in server variables** (read at startup): `PORT`, `WORKERS`, `IDLE_TIMEOUT_MS`, `READ_TIMEOUT_MS`, `MAX_BODY_BYTES`, `LOG_REQUESTS`, `SHUTDOWN_TOKEN`, `SESSION_TTL_SECONDS`.
+- Not available in strict native scripts/binaries (`bloodscript run`, plain native executables), and there is no automatic `.env` file loader. Details: [docs/server.md](docs/server.md) and [docs/deployment.md](docs/deployment.md).
+
 ## Demo apps
 
 | Demo | Backend | Files | Run |
