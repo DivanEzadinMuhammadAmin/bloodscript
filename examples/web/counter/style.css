@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --surface: #ffffff;
+  --ink: #1c1b20;
+  --muted: #6b6873;
+  --line: #e6dfd2;
+  --accent: #b72c22;
+  --accent-strong: #9c2119;
+  --accent-ink: #ffffff;
+  --pos: #18794e;
+  --neg: #b3261e;
+  --shadow: 0 28px 60px -30px rgba(52, 32, 20, 0.5);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(1100px 520px at 15% -10%, #fff8ee 0%, var(--bg) 60%);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body.dark {
+  color-scheme: dark;
+  --bg: #15141a;
+  --surface: #1f1e26;
+  --ink: #f4f1ea;
+  --muted: #a6a2b0;
+  --line: #34313d;
+  --accent: #e2574a;
+  --accent-strong: #f06a5d;
+  --accent-ink: #1a0d0b;
+  --pos: #4fd18b;
+  --neg: #ff7b70;
+  --shadow: 0 28px 70px -30px rgba(0, 0, 0, 0.85);
+  background: radial-gradient(1100px 520px at 15% -10%, #2a1f24 0%, var(--bg) 62%);
+}
+
+.card {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 1.9rem 1.9rem 1.7rem;
+  box-shadow: var(--shadow);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.count {
+  display: block;
+  margin: 1.1rem 0 0.2rem;
+  font-size: 4.4rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  transition: color 0.15s ease;
+}
+
+.count.positive { color: var(--pos); }
+.count.negative { color: var(--neg); }
+
+.hint {
+  margin: 0 0 1.15rem;
+  min-height: 1.35em;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 0.6rem;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.15rem;
+}
+.btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+
+.btn.wide { width: 100%; margin-top: 0.6rem; }
+
+.btn.ghost {
+  border-style: dashed;
+  color: var(--muted);
+  font-weight: 600;
+}
+.btn.ghost:hover { color: var(--ink); }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.35rem 0 1.2rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  transition: border-color 0.15s ease;
+}
+.field input:focus { outline: none; border-color: var(--accent); }
+
+.greeting {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.foot {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+}

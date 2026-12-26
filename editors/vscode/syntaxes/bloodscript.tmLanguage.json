@@ -1,0 +1,176 @@
+{
+  "name": "BloodScript",
+  "scopeName": "source.bloodscript",
+  "fileTypes": ["bloodscript", "bs"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#builtins" },
+    { "include": "#constants" },
+    { "include": "#functions" },
+    { "include": "#properties" },
+    { "include": "#types" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.documentation.bloodscript", "match": "///.*$" },
+        { "name": "comment.line.double-slash.bloodscript", "match": "//.*$" },
+        { "name": "comment.block.documentation.bloodscript", "begin": "/\\*\\*(?!/)", "end": "\\*/" },
+        { "name": "comment.block.bloodscript", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.bloodscript",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "name": "constant.character.escape.bloodscript", "match": "\\\\." }]
+        },
+        {
+          "name": "string.quoted.single.bloodscript",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "name": "constant.character.escape.bloodscript", "match": "\\\\." }]
+        },
+        {
+          "name": "string.template.bloodscript",
+          "begin": "`",
+          "end": "`",
+          "patterns": [
+            { "name": "constant.character.escape.bloodscript", "match": "\\\\." },
+            {
+              "name": "punctuation.section.embedded.bloodscript",
+              "begin": "\\$\\{",
+              "end": "\\}",
+              "patterns": [
+                { "include": "#embedded-braces" },
+                { "include": "$self" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "embedded-braces": {
+      "patterns": [
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            { "include": "#embedded-braces" },
+            { "include": "$self" }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.float.bloodscript", "match": "\\b\\d+\\.\\d+\\b" },
+        { "name": "constant.numeric.integer.bloodscript", "match": "\\b\\d+\\b" }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "name": "meta.function.bloodscript",
+          "match": "\\b(function)\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.function.bloodscript" },
+            "2": { "name": "entity.name.function.bloodscript" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.bloodscript",
+          "match": "\\b(if|else|while|do|for|of|switch|case|default|break|continue|return|throw|try|catch|await|import|from|as)\\b"
+        },
+        {
+          "name": "keyword.declaration.bloodscript",
+          "match": "\\b(let|const|function|async)\\b"
+        },
+        {
+          "name": "storage.type.bloodscript",
+          "match": "\\b(number|float|string|boolean|void|bytes|Json|Map|Set|Promise|Event|Element)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.class.builtin.bloodscript",
+          "match": "\\b(console|Math|JSON|dom|req|res|session)\\b"
+        },
+        {
+          "name": "support.function.builtin.bloodscript",
+          "match": "\\b(parseInt|parseFloat|jsonString|json[A-Z][A-Za-z]*|mapNew|setNew|nowMs|dateText|test|assert|assertEq|fetch|setTimeout|setInterval|clearTimeout|clearInterval|localStorageGet|localStorageSet|localStorageRemove|sessionStorageGet|sessionStorageSet|sessionStorageRemove|hashGet|hashSet|pathGet|pushPath|replacePath|onHashChange|onPopState|sseOpen|sseClose|wsOpen|wsSend|wsClose|route|static|listen|render|dbOpen|dbExec|dbQuery|dbScript|env|fileRead|fileWrite|fileReadBytes|fileWriteBytes|bytesLen|bytesAt|bytesToText|bytesFromText|bytesBase64|hashPassword|verifyPassword|csrfToken|csrfCheck)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.boolean.bloodscript", "match": "\\b(true|false)\\b" },
+        { "name": "constant.language.null.bloodscript", "match": "\\bnull\\b" }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "meta.function-call.method.bloodscript",
+          "match": "(\\.)\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\s*(?=\\()",
+          "captures": {
+            "1": { "name": "punctuation.accessor.bloodscript" },
+            "2": { "name": "entity.name.function.member.bloodscript" }
+          }
+        },
+        {
+          "name": "entity.name.function.call.bloodscript",
+          "match": "\\b([A-Za-z_$][A-Za-z0-9_$]*)\\s*(?=\\()"
+        }
+      ]
+    },
+    "properties": {
+      "patterns": [
+        {
+          "name": "meta.property.bloodscript",
+          "match": "(\\.)\\s*([A-Za-z_$][A-Za-z0-9_$]*)",
+          "captures": {
+            "1": { "name": "punctuation.accessor.bloodscript" },
+            "2": { "name": "variable.other.property.bloodscript" }
+          }
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        { "name": "entity.name.type.bloodscript", "match": "\\b([A-Z][A-Za-z0-9_]*)\\b" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.bloodscript",
+          "match": "(\\?\\?|=>|==|!=|<=|>=|&&|\\|\\||\\+\\+|--|\\+=|-=|\\*=|/=|%=|[+\\-*/%=<>!?:.])"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.terminator.statement.bloodscript", "match": ";" },
+        { "name": "punctuation.separator.comma.bloodscript", "match": "," },
+        { "name": "meta.brace.round.bloodscript", "match": "[()]" },
+        { "name": "meta.brace.square.bloodscript", "match": "[\\[\\]]" },
+        { "name": "meta.brace.curly.bloodscript", "match": "[{}]" }
+      ]
+    }
+  }
+}

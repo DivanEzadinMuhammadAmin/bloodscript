@@ -1,0 +1,23 @@
+// Objects: structural object types and field updates.
+let user = { name: "Ada", age: 36 };
+user.age = user.age + 1;
+
+function describe(person: { name: string, age: number }): string {
+    return person.name + " is " + person.age;
+}
+
+console.log(describe(user));
+
+const origin = { x: 0, y: 0 };
+let point = { x: 3, y: 4 };
+point.x = point.x * 2;
+console.log(`point = (${point.x}, ${point.y})`);
+console.log("origin.x = " + origin.x);
+
+let people = [
+    { name: "Grace", age: 45 },
+    { name: "Linus", age: 30 },
+];
+for (const p of people) {
+    console.log(p.name + ": " + p.age);
+}

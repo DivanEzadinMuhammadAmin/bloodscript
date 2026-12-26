@@ -1,0 +1,86 @@
+{
+  "name": "bloodscript",
+  "displayName": "BloodScript",
+  "description": "Syntax highlighting, snippets, icons and language server client for BloodScript (.bs, .bloodscript) and BloodScript HTML pages (.bhtml).",
+  "version": "0.1.0",
+  "publisher": "bloodscript",
+  "license": "MIT",
+  "main": "./extension.js",
+  "icon": "./icon.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:bloodscript",
+    "onLanguage:bhtml"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "BloodScript",
+      "properties": {
+        "bloodscript.path": {
+          "type": "string",
+          "default": "bloodscript",
+          "description": "Path to the bloodscript launcher (used to start `bloodscript lsp`)."
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "bloodscript",
+        "aliases": [
+          "BloodScript",
+          "bloodscript"
+        ],
+        "extensions": [
+          ".bs",
+          ".bloodscript"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "bhtml",
+        "aliases": [
+          "BloodScript HTML",
+          "bhtml"
+        ],
+        "extensions": [
+          ".bhtml"
+        ],
+        "configuration": "./bhtml-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "bloodscript",
+        "scopeName": "source.bloodscript",
+        "path": "./syntaxes/bloodscript.tmLanguage.json"
+      },
+      {
+        "language": "bhtml",
+        "scopeName": "text.html.bhtml",
+        "path": "./syntaxes/bhtml.tmLanguage.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "bloodscript-icons",
+        "label": "BloodScript Icons",
+        "path": "./bloodscript-icon-theme.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "bloodscript",
+        "path": "./snippets/bloodscript.json"
+      },
+      {
+        "language": "bhtml",
+        "path": "./snippets/bloodscript.json"
+      }
+    ]
+  }
+}

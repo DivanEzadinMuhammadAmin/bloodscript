@@ -1,0 +1,42 @@
+// Arrays: literals, push, index, length, for...of, break/continue.
+let xs: number[] = [3, 1, 4, 1, 5, 9, 2, 6];
+xs.push(5);
+xs[0] = xs[0] + 10;
+
+function sum(items: number[]): number {
+    let total = 0;
+    for (const x of items) {
+        total += x;
+    }
+    return total;
+}
+
+function countEven(items: number[]): number {
+    let count = 0;
+    for (const x of items) {
+        if (x % 2 != 0) {
+            continue;
+        }
+        count++;
+    }
+    return count;
+}
+
+console.log("length = " + xs.length);
+console.log("sum = " + sum(xs));
+console.log("evens = " + countEven(xs));
+
+let names: string[] = [];
+names.push("Ada");
+names.push("Grace");
+names.push("Linus");
+let line = "";
+for (const name of names) {
+    line += name + "; ";
+}
+console.log(line);
+
+let matrix: number[][] = [[1, 2], [3, 4]];
+matrix[1][0] = 30;
+console.log("matrix[1][0] = " + matrix[1][0]);
+console.log("matrix[0][1] = " + matrix[0][1]);

@@ -1,0 +1,72 @@
+// BloodScript v0.1 tour: floats, ternaries, loops, shadowing, logic, objects.
+let temperature: float = 21.5;
+const threshold: float = 25.0;
+let status = temperature > threshold ? "hot" : "comfortable";
+console.log(`Temperature ${temperature}°C is ${status}`);
+
+let label = "";
+let n = 0;
+while (true) {
+    n++;
+    if (n > 3) {
+        break;
+    }
+    if (n == 2) {
+        continue;
+    }
+    label += `[${n}]`;
+}
+console.log("while: " + label);
+
+let counters: number[] = [];
+for (let i = 1; i <= 5; i++) {
+    if (i == 3) {
+        continue;
+    }
+    counters.push(i * i);
+}
+let squares = 0;
+for (const c of counters) {
+    squares += c;
+}
+console.log(`squares = ${squares} (${counters.length} items)`);
+
+// Shadowing in an inner block.
+let x = 1;
+{
+    let x = 2;
+    console.log(`inner x = ${x}`);
+}
+console.log(`outer x = ${x}`);
+
+// Booleans and logic.
+const a = true;
+const b = false;
+console.log(`${a && !b} ${a || b} ${!(a && b)}`);
+
+// Typed functions with early returns.
+function classify(score: number): string {
+    if (score < 0) {
+        return "invalid";
+    }
+    if (score >= 90) {
+        return "A";
+    } else if (score >= 75) {
+        return "B";
+    }
+    return "C";
+}
+console.log(classify(95) + " " + classify(80) + " " + classify(50));
+
+// Declarations without initializers use defaults.
+let pending: number;
+let note: string;
+pending += 41;
+note += "done";
+console.log(`${pending} ${note}`);
+
+// Objects have value semantics: assignment copies.
+let original = { name: "Ada", age: 36 };
+let copy = original;
+copy.age = 99;
+console.log(`${original.name} ${original.age} ${copy.age}`);

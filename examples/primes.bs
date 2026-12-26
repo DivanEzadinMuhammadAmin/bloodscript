@@ -1,0 +1,34 @@
+// Sieve of Eratosthenes: nested loops, continue, arrays of booleans.
+function sieve(n: number): number[] {
+    let isPrime: boolean[] = [];
+    for (let i = 0; i <= n; i++) {
+        isPrime.push(true);
+    }
+    isPrime[0] = false;
+    if (n >= 1) {
+        isPrime[1] = false;
+    }
+    for (let p = 2; p * p <= n; p++) {
+        if (!isPrime[p]) {
+            continue;
+        }
+        for (let m = p * p; m <= n; m += p) {
+            isPrime[m] = false;
+        }
+    }
+    let primes: number[] = [];
+    for (let i = 2; i <= n; i++) {
+        if (isPrime[i]) {
+            primes.push(i);
+        }
+    }
+    return primes;
+}
+
+let primes = sieve(50);
+let out = "";
+for (const p of primes) {
+    out += `${p} `;
+}
+console.log(out);
+console.log(`count = ${primes.length}`);

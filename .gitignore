@@ -1,0 +1,40 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+*.exe
+*.wasm
+*.o
+*.obj
+*.log
+*.tmp
+*.vsix
+
+# Local databases and uploaded files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+examples/server/journal/uploads/*
+!examples/server/journal/uploads/.gitkeep
+
+# Local secrets / environment files
+.env
+.env.*
+
+# Landing page is kept local for now (not part of the public repository)
+website/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Toolchain binaries and upstream checkout are fetched/set up locally (see README/Toolchain):
+# exclude them from the repository (or replace with a submodule / Git LFS / release artifacts).
+toolchain/
+vendor/

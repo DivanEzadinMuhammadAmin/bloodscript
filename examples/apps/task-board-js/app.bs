@@ -1,0 +1,300 @@
+// Daily Focus — a small task board written in BloodScript.
+// Run from this folder:  bloodscript dev .
+// The browser loads index.html, style.css and the compiled app.js (built on request from this file).
+
+const STORAGE_KEY = "daily-focus-tasks-v1";
+const DRAFT_KEY = "daily-focus-draft";
+const THEME_KEY = "daily-focus-theme";
+const MAX_TASK_LENGTH = 120;
+
+let tasks: { id: number, text: string, done: boolean }[] = [];
+let nextId = 1;
+let activeFilter = "all";
+
+// ------------------------------------------------------------ persistence
+
+function loadTasks(): void {
+    const raw = localStorageGet(STORAGE_KEY);
+    if (raw.length == 0) {
+        return;
+    }
+    const data = JSON.parse(raw);
+    let loaded: { id: number, text: string, done: boolean }[] = [];
+    let maxId = 0;
+    let i = 0;
+    const n = jsonLength(data);
+    while (i < n) {
+        const item = jsonAt(data, i);
+        const text = jsonText(jsonField(item, "text"));
+        const id = jsonNumber(jsonField(item, "id"));
+        const done = jsonBool(jsonField(item, "done"));
+        if (text.length > 0) {
+            loaded.push({ id: id, text: text, done: done });
+            if (id > maxId) {
+                maxId = id;
+            }
+        }
+        i++;
+    }
+    tasks = loaded;
+    nextId = maxId + 1;
+}
+
+function saveTasks(): void {
+    localStorageSet(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+// ------------------------------------------------------------- task actions
+
+function addTask(raw: string): void {
+    const text = raw.trim();
+    if (text.length == 0) {
+        return;
+    }
+    const clipped = text.length > MAX_TASK_LENGTH ? text.slice(0, MAX_TASK_LENGTH) : text;
+    tasks.push({ id: nextId, text: clipped, done: false });
+    nextId++;
+    saveTasks();
+    render();
+}
+
+function toggleTask(id: number): void {
+    let updated: { id: number, text: string, done: boolean }[] = [];
+    for (const task of tasks) {
+        if (task.id == id) {
+            updated.push({ id: task.id, text: task.text, done: !task.done });
+        } else {
+            updated.push(task);
+        }
+    }
+    tasks = updated;
+    saveTasks();
+    render();
+}
+
+function deleteTask(id: number): void {
+    let kept: { id: number, text: string, done: boolean }[] = [];
+    for (const task of tasks) {
+        if (task.id != id) {
+            kept.push(task);
+        }
+    }
+    tasks = kept;
+    saveTasks();
+    render();
+}
+
+function clearDone(): void {
+    let kept: { id: number, text: string, done: boolean }[] = [];
+    for (const task of tasks) {
+        if (!task.done) {
+            kept.push(task);
+        }
+    }
+    if (kept.length == tasks.length) {
+        return;
+    }
+    tasks = kept;
+    saveTasks();
+    render();
+}
+
+function addSamples(): void {
+    if (tasks.length > 0) {
+        return;
+    }
+    const samples: string[] = [
+        "Try the BloodScript web demo",
+        "Mark a task done with the circle",
+        "Edit app.bs and watch the page reload",
+    ];
+    for (const text of samples) {
+        tasks.push({ id: nextId, text: text, done: false });
+        nextId++;
+    }
+    saveTasks();
+    render();
+}
+
+// ---------------------------------------------------------------- events
+
+function onTaskSubmit(event: Event): void {
+    event.preventDefault();
+    const raw = dom.getValue("task-input");
+    if (raw.trim().length == 0) {
+        return;
+    }
+    addTask(raw);
+    dom.setValue("task-input", "");
+    localStorageRemove(DRAFT_KEY);
+}
+
+function onDraft(event: Event): void {
+    localStorageSet(DRAFT_KEY, event.value);
+}
+
+function onListClick(event: Event): void {
+    const id = event.targetId;
+    if (id.startsWith("toggle-")) {
+        toggleTask(parseInt(id.slice(7)));
+    } else if (id.startsWith("delete-")) {
+        deleteTask(parseInt(id.slice(7)));
+    }
+}
+
+function showAll(): void {
+    activeFilter = "all";
+    render();
+}
+
+function showOpen(): void {
+    activeFilter = "open";
+    render();
+}
+
+function showDone(): void {
+    activeFilter = "done";
+    render();
+}
+
+function toggleTheme(): void {
+    dom.toggleClass("page", "night");
+    const night = dom.hasClass("page", "night");
+    localStorageSet(THEME_KEY, night ? "night" : "day");
+    dom.setText("theme-toggle", night ? "Light mode" : "Dark mode");
+}
+
+function tickClock(): void {
+    const now = dateText(nowMs());
+    dom.setText("clock", now.slice(11, 19));
+    dom.setText("today", now.slice(0, 10) + " UTC");
+}
+
+// ---------------------------------------------------------------- render
+
+function setFilterButton(id: string, pressed: boolean): void {
+    if (pressed) {
+        dom.addClass(id, "active");
+        dom.setAttr(id, "aria-pressed", "true");
+    } else {
+        dom.removeClass(id, "active");
+        dom.setAttr(id, "aria-pressed", "false");
+    }
+}
+
+function render(): void {
+    const list = dom.find("#task-list");
+    dom.clear(list);
+
+    let done = 0;
+    let shown = 0;
+    for (const task of tasks) {
+        if (task.done) {
+            done++;
+        }
+        const matches = activeFilter == "all" || (activeFilter == "open" && !task.done) || (activeFilter == "done" && task.done);
+        if (!matches) {
+            continue;
+        }
+
+        const li = dom.create("li");
+        li.addClass("task");
+        if (task.done) {
+            li.addClass("done");
+        }
+        li.id = `task-row-${task.id}`;
+
+        const check = dom.create("button");
+        check.addClass("check");
+        check.setAttr("type", "button");
+        check.setAttr("aria-label", task.done ? "Mark as open" : "Mark as done");
+        check.setAttr("aria-pressed", task.done ? "true" : "false");
+        check.id = `toggle-${task.id}`;
+        check.text = task.done ? "✓" : "";
+        li.append(check);
+
+        const label = dom.create("span");
+        label.addClass("task-text");
+        label.id = `label-${task.id}`;
+        label.text = task.text;
+        li.append(label);
+
+        const remove = dom.create("button");
+        remove.addClass("task-delete");
+        remove.setAttr("type", "button");
+        remove.setAttr("aria-label", "Delete task");
+        remove.id = `delete-${task.id}`;
+        remove.text = "×";
+        li.append(remove);
+
+        dom.append(list, li);
+        shown++;
+    }
+
+    const total = tasks.length;
+    const open = total - done;
+    const pct: number = total == 0 ? 0 : (done * 100) / total;
+
+    dom.setText("stat-total", `${total}`);
+    dom.setText("stat-open", `${open}`);
+    dom.setText("stat-done", `${done}`);
+    dom.setStyle("progress-fill", "width", `${pct}%`);
+    dom.setAttr("progress-bar", "aria-valuenow", `${pct}`);
+    let progressText = `${pct}% complete — ${open} to go`;
+    if (total == 0) {
+        progressText = "No tasks yet — add one to begin.";
+    } else if (pct == 100) {
+        progressText = "All done. Beautiful.";
+    }
+    dom.setText("progress-label", progressText);
+
+    setFilterButton("filter-all", activeFilter == "all");
+    setFilterButton("filter-open", activeFilter == "open");
+    setFilterButton("filter-done", activeFilter == "done");
+
+    dom.find("#empty-state").hidden = shown > 0;
+    if (shown == 0) {
+        if (total == 0) {
+            dom.setText("empty-title", "Nothing here yet");
+            dom.setText("empty-copy", "Add your first task above — or start from a small sample list.");
+            dom.find("#samples-btn").hidden = false;
+        } else if (activeFilter == "open") {
+            dom.setText("empty-title", "No open tasks");
+            dom.setText("empty-copy", "Everything on your list is done. Switch to Done to see it.");
+            dom.find("#samples-btn").hidden = true;
+        } else {
+            dom.setText("empty-title", "Nothing done yet");
+            dom.setText("empty-copy", "Mark a task with the circle and it will show up here.");
+            dom.find("#samples-btn").hidden = true;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- startup
+
+loadTasks();
+
+const savedDraft = localStorageGet(DRAFT_KEY);
+if (savedDraft.length > 0) {
+    dom.setValue("task-input", savedDraft);
+}
+
+const savedTheme = localStorageGet(THEME_KEY);
+if (savedTheme == "night") {
+    dom.addClass("page", "night");
+    dom.setText("theme-toggle", "Light mode");
+}
+
+dom.on("task-form", "submit", onTaskSubmit);
+dom.on("task-input", "input", onDraft);
+dom.on("task-list", "click", onListClick);
+dom.on("filter-all", "click", showAll);
+dom.on("filter-open", "click", showOpen);
+dom.on("filter-done", "click", showDone);
+dom.on("clear-done", "click", clearDone);
+dom.on("samples-btn", "click", addSamples);
+dom.on("theme-toggle", "click", toggleTheme);
+
+tickClock();
+setInterval(1000, tickClock);
+render();

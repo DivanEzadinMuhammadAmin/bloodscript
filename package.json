@@ -1,0 +1,21 @@
+{
+  "name": "bloodscript",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BloodScript - a JavaScript-inspired scripting language built on Blood",
+  "scripts": {
+    "test": "node --test tests/compiler.test.ts tests/js-backend.test.ts tests/web.test.ts",
+    "test:phase13": "node --test tests/phase13.test.ts",
+    "test:tooling": "node --test tests/tooling.test.ts",
+    "test:bhtml": "node --test tests/bhtml.test.ts",
+    "test:hardening": "node --test tests/hardening.test.ts",
+    "test:server": "node --test tests/server.test.ts",
+    "test:wasmweb": "node --test tests/wasmweb.test.ts",
+    "test:browser": "node --test tests/browser.test.ts",
+    "test:e2e": "node --test tests/e2e.test.ts",
+    "test:all": "node --test tests/",
+    "bench:server": "node scripts/bench-server.ts",
+    "soak:server": "node scripts/soak-server.ts"
+  }
+}

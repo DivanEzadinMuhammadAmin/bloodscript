@@ -1,0 +1,7 @@
+# Files excluded from the packaged VSIX (the extension has no build step or dependencies).
+*.vsix
+*.map
+*.ts
+node_modules/**
+.vscode/**
+.gitignore

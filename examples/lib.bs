@@ -1,0 +1,55 @@
+// A BloodScript library: no console.log, so every function below is exported
+// when this file is built for WebAssembly (--target wasm32-unknown) and as an
+// ES module (--target js).
+
+function add(a: number, b: number): number {
+    return a + b;
+}
+
+function fib(n: number): number {
+    if (n < 2) {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+function gcd(a: number, b: number): number {
+    let x = a;
+    let y = b;
+    while (y != 0) {
+        const t = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+function half(x: float): float {
+    return x / 2.0;
+}
+
+function hypotenuseSquared(a: float, b: float): float {
+    return a * a + b * b;
+}
+
+function isPositive(n: number): boolean {
+    return n > 0;
+}
+
+function isEven(n: number): boolean {
+    return n % 2 == 0;
+}
+
+function clamp(value: number, low: number, high: number): number {
+    if (value < low) {
+        return low;
+    }
+    if (value > high) {
+        return high;
+    }
+    return value;
+}
+
+function choose(flag: boolean, a: number, b: number): number {
+    return flag ? a : b;
+}

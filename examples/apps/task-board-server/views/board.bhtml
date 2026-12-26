@@ -1,0 +1,235 @@
+<?blood>
+// Board page (server edition, .bhtml): all page logic and HTML live in this file.
+// Code blocks use the blood tags; echoes print HTML-escaped values. Everything else is plain HTML/CSS.
+let filter = req.query("filter");
+if (filter != "open" && filter != "done") {
+    filter = "all";
+}
+
+let raw: { id: number, text: string, done: number }[] = [];
+if (filter == "open") {
+    raw = dbQuery("SELECT id, text, done FROM tasks WHERE done = 0 ORDER BY id ASC", [], { id: 0, text: "", done: 0 });
+} else if (filter == "done") {
+    raw = dbQuery("SELECT id, text, done FROM tasks WHERE done = 1 ORDER BY id ASC", [], { id: 0, text: "", done: 0 });
+} else {
+    raw = dbQuery("SELECT id, text, done FROM tasks ORDER BY id ASC", [], { id: 0, text: "", done: 0 });
+}
+
+const stats = dbQuery("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done FROM tasks", [], { total: 0, done: 0 });
+let total = 0;
+let doneCount = 0;
+if (stats.length > 0) {
+    total = stats[0].total;
+    doneCount = stats[0].done;
+}
+const openCount = total - doneCount;
+const pct: number = total == 0 ? 0 : (doneCount * 100) / total;
+
+let progressText = `${pct}% complete — ${openCount} to go`;
+if (total == 0) {
+    progressText = "No tasks yet — add one to begin.";
+} else if (pct == 100) {
+    progressText = "All done. Beautiful.";
+}
+
+const hasTasks = raw.length > 0;
+let emptyTitle = "";
+let emptyCopy = "";
+let showSamples = false;
+if (!hasTasks) {
+    if (total == 0) {
+        emptyTitle = "Nothing here yet";
+        emptyCopy = "Add your first task above — or start from a small sample list.";
+        showSamples = true;
+    } else if (filter == "open") {
+        emptyTitle = "No open tasks";
+        emptyCopy = "Everything on your list is done. Switch to Done to see it.";
+    } else {
+        emptyTitle = "Nothing done yet";
+        emptyCopy = "Mark a task with the circle and it will show up here.";
+    }
+}
+
+const csrf = csrfToken();
+const night = session.get("theme") == "night";
+const nowText = dateText(nowMs());
+const clock = nowText.slice(11, 19);
+const today = nowText.slice(0, 10) + " UTC";
+const bodyClass = night ? "night" : "";
+const themeLabel = night ? "Light mode" : "Dark mode";
+<blood?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Daily Focus — a zero-JavaScript task board rendered by BloodScript .bhtml pages." />
+  <title><?blood= siteTitle <blood?> — server-rendered with BloodScript</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cpath fill='%23D7263D' fill-rule='evenodd' d='M60.5 9.5Q64 5 67.5 9.5C88 34 110 57 110 79A46 46 0 0 1 18 79C18 57 40 34 60.5 9.5Z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body id="page" class="<?blood= bodyClass <blood?>">
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Daily Focus home">
+      <svg class="brand-mark" viewBox="0 0 128 128" width="34" height="34" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M60.5 9.5Q64 5 67.5 9.5C88 34 110 57 110 79A46 46 0 0 1 18 79C18 57 40 34 60.5 9.5ZM57 53C46 53 43 58 43 66V71C43 75 40 76 36 76V82C40 82 43 83 43 87V92C43 100 46 105 57 105V97C53 97 52 95 52 91V86C52 82 50 80 47 79C50 78 52 76 52 72V67C52 63 53 61 57 61ZM71 53C82 53 85 58 85 66V71C85 75 88 76 92 76V82C88 82 85 83 85 87V92C85 100 82 105 71 105V97C75 97 76 95 76 91V86C76 82 78 80 81 79C78 78 76 76 76 72V67C76 63 75 61 71 61Z" />
+      </svg>
+      <span>Daily <strong>Focus</strong></span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#app">Board</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <form class="inline-form" method="post" action="/theme">
+      <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+      <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+      <button id="theme-toggle" class="theme-btn" type="submit"><?blood= themeLabel <blood?></button>
+    </form>
+  </header>
+
+  <main id="top">
+    <!-- ------------------------------------------------------------ hero -->
+    <section class="hero">
+      <p class="eyebrow"><span class="pulse"></span> A tiny BloodScript .bhtml demo</p>
+      <h1>Plan your day, <span class="grad">rendered on the server</span>.</h1>
+      <p class="lede">
+        The same task board as the browser-side demo, rebuilt PHP-style in a single
+        <code>.bhtml</code> page: a native Blood executable handles routes, SQLite and
+        <code>&lt;?blood&gt;</code> islands, and the browser only sends plain HTML forms. There is
+        <strong>no JavaScript</strong> on this page — every click is a request, every task is a
+        database row.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#app">Open the board</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <dl class="hero-facts">
+        <div><dt>Zero JavaScript</dt><dd>no app.js, no localStorage, no script tags</dd></div>
+        <div><dt>SQLite + sessions</dt><dd>tasks live in <code>demo.db</code> on the server</dd></div>
+        <div><dt>.bhtml page</dt><dd><code>&lt;?blood&gt;</code> code islands inside plain HTML</dd></div>
+      </dl>
+    </section>
+
+    <!-- ----------------------------------------------------------- board -->
+    <section id="app" class="board" aria-labelledby="board-title">
+      <div class="panel board-main">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Today's board</p>
+            <h2 id="board-title">Focus list</h2>
+          </div>
+          <div class="clock" aria-label="Current UTC time">
+            <span id="clock"><?blood= clock <blood?></span>
+            <small id="today"><?blood= today <blood?></small>
+          </div>
+        </div>
+
+        <form id="task-form" class="composer" method="post" action="/tasks" autocomplete="off">
+          <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+          <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+          <label class="sr-only" for="task-input">New task</label>
+          <input id="task-input" name="text" type="text" maxlength="120" placeholder="What needs doing today?" />
+          <button class="btn primary" type="submit">Add task</button>
+        </form>
+
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <a class="<?blood= filter == "all" ? "chip active" : "chip" <blood?>" aria-pressed="<?blood= filter == "all" ? "true" : "false" <blood?>" href="/">All</a>
+          <a class="<?blood= filter == "open" ? "chip active" : "chip" <blood?>" aria-pressed="<?blood= filter == "open" ? "true" : "false" <blood?>" href="/?filter=open">Open</a>
+          <a class="<?blood= filter == "done" ? "chip active" : "chip" <blood?>" aria-pressed="<?blood= filter == "done" ? "true" : "false" <blood?>" href="/?filter=done">Done</a>
+          <form class="inline-form filter-ghost" method="post" action="/tasks/clear-done">
+            <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+            <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+            <button class="chip chip-ghost" type="submit">Clear done</button>
+          </form>
+        </div>
+
+        <?blood> if (hasTasks) { <blood?>
+        <ul id="task-list" class="task-list">
+          <?blood> for (const task of raw) { <blood?>
+          <li class="task <?blood= task.done == 1 ? "done" : "" <blood?>" id="task-row-<?blood= task.id <blood?>">
+            <form class="inline-form" method="post" action="/tasks/<?blood= task.id <blood?>/toggle">
+              <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+              <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+              <button class="check" type="submit" aria-label="<?blood= task.done == 1 ? "Mark as open" : "Mark as done" <blood?>" aria-pressed="<?blood= task.done == 1 ? "true" : "false" <blood?>"><?blood= task.done == 1 ? "✓" : "" <blood?></button>
+            </form>
+            <span class="task-text" id="label-<?blood= task.id <blood?>"><?blood= task.text <blood?></span>
+            <form class="inline-form" method="post" action="/tasks/<?blood= task.id <blood?>/delete">
+              <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+              <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+              <button class="task-delete" type="submit" aria-label="Delete task">×</button>
+            </form>
+          </li>
+          <?blood> } <blood?>
+        </ul>
+        <?blood> } else { <blood?>
+        <div id="empty-state" class="empty">
+          <div class="empty-mark" aria-hidden="true">{ }</div>
+          <p id="empty-title" class="empty-title"><?blood= emptyTitle <blood?></p>
+          <p id="empty-copy" class="empty-copy"><?blood= emptyCopy <blood?></p>
+          <?blood> if (showSamples) { <blood?>
+          <form class="inline-form" method="post" action="/tasks/samples">
+            <input type="hidden" name="csrf" value="<?blood= csrf <blood?>" />
+            <input type="hidden" name="filter" value="<?blood= filter <blood?>" />
+            <button class="btn ghost small" type="submit">Load sample tasks</button>
+          </form>
+          <?blood> } <blood?>
+        </div>
+        <?blood> } <blood?>
+      </div>
+
+      <aside class="panel side" aria-labelledby="side-title">
+        <p class="eyebrow">Progress</p>
+        <h2 id="side-title">Small steps</h2>
+
+        <div class="stats">
+          <div class="stat"><span id="stat-total"><?blood= total <blood?></span><small>Total</small></div>
+          <div class="stat"><span id="stat-open"><?blood= openCount <blood?></span><small>Open</small></div>
+          <div class="stat stat-done"><span id="stat-done"><?blood= doneCount <blood?></span><small>Done</small></div>
+        </div>
+
+        <div id="progress-bar" class="progress" role="progressbar" aria-label="Tasks completed"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?blood= pct <blood?>">
+          <div id="progress-fill" class="progress-fill" style="width: <?blood= pct <blood?>%"></div>
+        </div>
+        <p id="progress-label" class="progress-label"><?blood= progressText <blood?></p>
+
+        <ul class="tips">
+          <li>Every click posts a form and the server re-renders this page.</li>
+          <li>Tasks live in SQLite (<code>demo.db</code>) on the server.</li>
+          <li>Your theme choice is stored in a server-side session.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- ------------------------------------------------------------- how -->
+    <section id="how" class="how">
+      <p class="eyebrow">Under the hood</p>
+      <h2>No JavaScript. Real state.</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3><code>server.bloodscript</code></h3>
+          <p>Routes, validation, CSRF checks, form handlers and SQLite setup — compiled by Blood into one native executable.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3><code>views/board.bhtml</code></h3>
+          <p>HTML with <code>&lt;?blood&gt; … &lt;blood?&gt;</code> code islands and <code>&lt;?blood= … &lt;blood?&gt;</code> echoes. All page logic runs on the server.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3><code>public/style.css</code></h3>
+          <p>The same look as the browser-side demo, served as a plain static file. No client-side logic at all.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with BloodScript server mode · run locally with <code>bloodscript serve server.bloodscript --port 8080</code></p>
+  </footer>
+</body>
+</html>

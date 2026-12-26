@@ -1,0 +1,119 @@
+// Daily Focus (server edition) — routes and form handlers.
+// The board page itself is views/board.bhtml: HTML with <?blood> ... <blood?> code islands.
+// Run from this folder:  bloodscript serve server.bloodscript --port 8080
+// HTML is rendered on the server by a native Blood executable; the browser gets plain
+// HTML + CSS and posts normal forms. There is no JavaScript at all.
+
+const siteTitle = "Daily Focus";
+const maxTaskLength = 120;
+
+dbOpen("demo.db");
+dbScript("CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)");
+
+// ---------------------------------------------------------------- helpers
+
+function redirectBack(filter: string): void {
+    if (filter == "open") {
+        res.redirect("/?filter=open", 303);
+    } else if (filter == "done") {
+        res.redirect("/?filter=done", 303);
+    } else {
+        res.redirect("/", 303);
+    }
+}
+
+function rejectCsrf(): boolean {
+    if (!csrfCheck(req.form("csrf"))) {
+        res.status(403);
+        res.text("Invalid CSRF token.");
+        return true;
+    }
+    return false;
+}
+
+// --------------------------------------------------------------- page: GET /
+
+function board(): void {
+    res.html(page("views/board.bhtml"));
+}
+
+// ------------------------------------------------------- actions (POST forms)
+
+function addTask(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    const filter = req.form("filter");
+    const text = req.form("text").trim();
+    if (text.length > 0) {
+        const clipped = text.length > maxTaskLength ? text.slice(0, maxTaskLength) : text;
+        dbExec("INSERT INTO tasks(text, done) VALUES (?, ?)", [clipped, "0"]);
+    }
+    redirectBack(filter);
+}
+
+function toggleTask(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    dbExec("UPDATE tasks SET done = CASE WHEN done = 0 THEN 1 ELSE 0 END WHERE id = ?", [req.param("id")]);
+    redirectBack(req.form("filter"));
+}
+
+function deleteTask(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    dbExec("DELETE FROM tasks WHERE id = ?", [req.param("id")]);
+    redirectBack(req.form("filter"));
+}
+
+function clearDone(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    dbExec("DELETE FROM tasks WHERE done = 1", []);
+    redirectBack(req.form("filter"));
+}
+
+function addSamples(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    const filter = req.form("filter");
+    const counts = dbQuery("SELECT COUNT(*) AS n FROM tasks", [], { n: 0 });
+    let existing = 0;
+    if (counts.length > 0) {
+        existing = counts[0].n;
+    }
+    if (existing == 0) {
+        dbExec("INSERT INTO tasks(text, done) VALUES (?, ?)", ["Try the BloodScript .bhtml demo", "0"]);
+        dbExec("INSERT INTO tasks(text, done) VALUES (?, ?)", ["Mark a task done with the circle", "0"]);
+        dbExec("INSERT INTO tasks(text, done) VALUES (?, ?)", ["Edit views/board.bhtml and refresh", "0"]);
+    }
+    redirectBack(filter);
+}
+
+function toggleTheme(): void {
+    if (rejectCsrf()) {
+        return;
+    }
+    if (session.get("theme") == "night") {
+        session.set("theme", "day");
+    } else {
+        session.set("theme", "night");
+    }
+    redirectBack(req.form("filter"));
+}
+
+// ------------------------------------------------------------------ routes
+
+route("GET", "/", board);
+route("POST", "/tasks", addTask);
+route("POST", "/tasks/samples", addSamples);
+route("POST", "/tasks/clear-done", clearDone);
+route("POST", "/tasks/{id}/toggle", toggleTask);
+route("POST", "/tasks/{id}/delete", deleteTask);
+route("POST", "/theme", toggleTheme);
+static("/assets", "public");
+listen(8080);

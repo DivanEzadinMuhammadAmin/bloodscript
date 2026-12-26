@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">BloodScript &middot; server mode</p>
+    <h1>{{ title }}</h1>
+    <p class="meta">{{ count }} note(s) &middot; rendered server-side by a native Blood binary</p>
+
+    {% if hasNotes %}
+    <ul class="notes">
+      {% for note in notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No notes yet. Write the first one below.</p>
+    {% endif %}
+
+    <form class="add" method="post" action="/api/notes">
+      <input name="text" type="text" placeholder="Write a note&hellip;" autocomplete="off" aria-label="Note text" />
+      <button type="submit">Add note</button>
+    </form>
+
+    <p class="links">
+      JSON API: <a href="/api/notes">/api/notes</a> &middot;
+      <a href="/visits">/visits</a> (session demo) &middot;
+      <a href="/hello/world">/hello/{name}</a> &middot;
+      <a href="/about">/about</a>
+    </p>
+  </main>
+  <footer class="foot">HTML templates + routes + JSON + static files, compiled by Blood</footer>
+</body>
+</html>

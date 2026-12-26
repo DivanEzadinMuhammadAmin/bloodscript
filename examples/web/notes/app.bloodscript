@@ -1,0 +1,155 @@
+// BloodScript browser SPA demo: async/await + fetch + JSON.parse + event objects + element handles
+// + timers + localStorage + shared module.
+//
+// It talks to the BloodScript notes API server (examples/server/notes, port 8080):
+//   GET  /api/notes  -> JSON string[]      POST /api/notes (JSON {"text": "..."}) -> 201
+// Serve this folder with `bloodscript dev examples/web/notes` and open http://127.0.0.1:4321/
+// (a reverse proxy or dev proxy must forward /api/* to the API server; the browser test does this with a tiny Node proxy).
+
+import { appTitle, maxNoteLength, statusText } from "./lib/format.bloodscript";
+
+const refreshMs = 5000;
+
+let notes: string[] = [];
+let syncs = 0;
+let errorText = "";
+let lastClick = "";
+let timerId = 0;
+
+async function loadNotes(): Promise<void> {
+    const res = await fetch("/api/notes");
+    if (!res.ok) {
+        errorText = `Server error (HTTP ${res.status})`;
+        render();
+        return;
+    }
+    errorText = "";
+    const data = JSON.parse(res.text);
+    let next: string[] = [];
+    const n = jsonLength(data);
+    let i = 0;
+    while (i < n) {
+        next.push(jsonText(jsonAt(data, i)));
+        i++;
+    }
+    notes = next;
+    syncs += 1;
+    render();
+}
+
+async function addNote(raw: string): Promise<void> {
+    const text = raw.trim();
+    if (text.length == 0) {
+        return;
+    }
+    if (text.length > maxNoteLength) {
+        errorText = `Notes can be at most ${maxNoteLength} characters`;
+        render();
+        return;
+    }
+    const res = await fetch("/api/notes", "POST", "application/json", JSON.stringify({ text: text }));
+    if (!res.ok) {
+        errorText = `Could not add the note (HTTP ${res.status})`;
+        render();
+        return;
+    }
+    errorText = "";
+    localStorageRemove("notes-draft");
+    dom.setValue("note-input", "");
+    await loadNotes();
+}
+
+// Form submit without a page reload: event.preventDefault(), then fire-and-forget addNote().
+function onFormSubmit(event: Event): void {
+    event.preventDefault();
+    const text = dom.getValue("note-input");
+    if (text.trim().length > 0) {
+        addNote(text);
+    }
+}
+
+// Event object fields: event.value on an input event keeps the draft in localStorage.
+function onDraft(event: Event): void {
+    localStorageSet("notes-draft", event.value);
+}
+
+// Escape clears the composer (event.key).
+function onKey(event: Event): void {
+    if (event.key == "Escape") {
+        dom.setValue("note-input", "");
+        localStorageRemove("notes-draft");
+    }
+}
+
+// Click on a rendered note: event.targetId + mouse coordinates from the event object.
+function onListClick(event: Event): void {
+    if (event.targetId.startsWith("note-")) {
+        lastClick = `${event.targetId} at (${event.clientX}, ${event.clientY})`;
+        render();
+    }
+}
+
+function refreshTick(): void {
+    loadNotes();
+}
+
+function toggleAuto(): void {
+    if (timerId > 0) {
+        clearInterval(timerId);
+        timerId = 0;
+    } else {
+        timerId = setInterval(refreshMs, refreshTick);
+    }
+    render();
+}
+
+function render(): void {
+    dom.setText("title", appTitle);
+    let status = statusText(notes.length, syncs);
+    if (errorText.length > 0) {
+        status = errorText;
+        dom.addClass("status", "error");
+    } else {
+        dom.removeClass("status", "error");
+    }
+    dom.setText("status", status);
+
+    let meta = timerId > 0 ? `Auto-refresh every ${refreshMs / 1000}s (timer #${timerId})` : "Auto-refresh paused";
+    if (lastClick.length > 0) {
+        meta += ` · last click: ${lastClick}`;
+    }
+    dom.setText("meta", meta);
+    dom.setText("auto-btn", timerId > 0 ? "Pause auto-refresh" : "Resume auto-refresh");
+
+    // Element handles: find the list, clear it, create + append one <li> per note.
+    const list = dom.find("#list");
+    dom.clear(list);
+    const n = notes.length;
+    let i = 0;
+    while (i < n) {
+        const li = dom.create("li");
+        li.id = `note-${i}`;
+        li.text = notes[i];
+        li.setAttr("title", "Click me");
+        dom.append(list, li);
+        i++;
+    }
+    dom.find("#empty").hidden = n > 0;
+}
+
+// ---------------------------------------------------------------- startup
+
+const draft = localStorageGet("notes-draft");
+if (draft.length > 0) {
+    dom.setValue("note-input", draft);
+}
+dom.on("note-form", "submit", onFormSubmit);
+dom.on("note-input", "input", onDraft);
+dom.on("note-input", "keydown", onKey);
+dom.on("refresh-btn", "click", refreshTick);
+dom.on("auto-btn", "click", toggleAuto);
+dom.on("list", "click", onListClick);
+
+timerId = setInterval(refreshMs, refreshTick);
+render();
+loadNotes();

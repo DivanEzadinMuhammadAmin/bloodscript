@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    {% if loggedIn %}
+    <p>Signed in as <b>{{ user }}</b> <img class="avatar" src="/avatars/{{ user }}" alt="avatar" onerror="this.style.display='none'"></p>
+    <form method="post" action="/logout"><button>Log out</button></form>
+
+    <h2>New entry</h2>
+    <form method="post" action="/entries">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="title" placeholder="Title" required>
+        <input name="body" placeholder="Write something" required>
+        <button>Post entry</button>
+    </form>
+
+    <h2>Avatar</h2>
+    <form method="post" action="/avatar" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="file" name="avatar" accept="image/*" required>
+        <button>Upload avatar</button>
+    </form>
+    {% else %}
+    <h2>Log in</h2>
+    <form method="post" action="/login">
+        <input name="name" placeholder="Name" required>
+        <input name="pw" type="password" placeholder="Password" required>
+        <button>Log in</button>
+    </form>
+
+    <h2>Register</h2>
+    <form method="post" action="/register">
+        <input name="name" placeholder="Name" required>
+        <input name="pw" type="password" placeholder="Password (6+ characters)" required>
+        <button>Register</button>
+    </form>
+    {% endif %}
+
+    <h2>Entries</h2>
+    {% if hasEntries %}
+    <ul class="entries">
+        {% for e in entries %}
+        <li><b>{{ e.title }}</b> <span class="by">by {{ e.author }}</span><br>{{ e.body }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No entries yet.</p>
+    {% endif %}
+
+    <p class="hint">Demo of error containment: <a href="/boom?by=0">/boom?by=0</a> returns 500 while the server keeps serving.</p>
+</body>
+</html>

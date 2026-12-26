@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notes — BloodScript SPA</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <main class="app">
+        <header class="head">
+            <h1 id="title">Notes</h1>
+            <p id="status" class="status">Loading…</p>
+        </header>
+
+        <form id="note-form" class="composer" autocomplete="off">
+            <input id="note-input" name="text" placeholder="Write a note and press Enter" maxlength="200" aria-label="Note text">
+            <button id="add-btn" type="submit">Add note</button>
+        </form>
+
+        <div class="toolbar">
+            <button id="refresh-btn" type="button" class="ghost">Refresh now</button>
+            <button id="auto-btn" type="button" class="ghost">Pause auto-refresh</button>
+        </div>
+        <p id="meta" class="meta"></p>
+
+        <ul id="list" class="notes"></ul>
+        <p id="empty" class="empty" hidden>No notes yet — write the first one above.</p>
+    </main>
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

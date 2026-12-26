@@ -1,0 +1,2 @@
+// Hello world in BloodScript.
+console.log("Hello, BloodScript!");

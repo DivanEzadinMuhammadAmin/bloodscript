@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Daily Focus — a small task board built with BloodScript, HTML and CSS." />
+  <title>Daily Focus — a BloodScript web demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cpath fill='%23D7263D' fill-rule='evenodd' d='M60.5 9.5Q64 5 67.5 9.5C88 34 110 57 110 79A46 46 0 0 1 18 79C18 57 40 34 60.5 9.5Z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body id="page">
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Daily Focus home">
+      <svg class="brand-mark" viewBox="0 0 128 128" width="34" height="34" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M60.5 9.5Q64 5 67.5 9.5C88 34 110 57 110 79A46 46 0 0 1 18 79C18 57 40 34 60.5 9.5ZM57 53C46 53 43 58 43 66V71C43 75 40 76 36 76V82C40 82 43 83 43 87V92C43 100 46 105 57 105V97C53 97 52 95 52 91V86C52 82 50 80 47 79C50 78 52 76 52 72V67C52 63 53 61 57 61ZM71 53C82 53 85 58 85 66V71C85 75 88 76 92 76V82C88 82 85 83 85 87V92C85 100 82 105 71 105V97C75 97 76 95 76 91V86C76 82 78 80 81 79C78 78 76 76 76 72V67C76 63 75 61 71 61Z" />
+      </svg>
+      <span>Daily <strong>Focus</strong></span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#app">Board</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <button id="theme-toggle" class="theme-btn" type="button">Dark mode</button>
+  </header>
+
+  <main id="top">
+    <!-- ------------------------------------------------------------ hero -->
+    <section class="hero">
+      <p class="eyebrow"><span class="pulse"></span> A tiny BloodScript web demo</p>
+      <h1>Plan your day with <span class="grad">BloodScript</span>.</h1>
+      <p class="lede">
+        A single-page task board written in <code>.bs</code>, styled with plain CSS and wired to real
+        browser state — no framework, no bundler, no dependencies. Edit <code>app.bs</code>, save, and
+        the page reloads by itself.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#app">Open the board</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <dl class="hero-facts">
+        <div><dt>3 files</dt><dd>index.html · style.css · app.bs</dd></div>
+        <div><dt>0 dependencies</dt><dd>runs with <code>bloodscript dev .</code></dd></div>
+        <div><dt>Saved locally</dt><dd>tasks persist in your browser</dd></div>
+      </dl>
+    </section>
+
+    <!-- ----------------------------------------------------------- board -->
+    <section id="app" class="board" aria-labelledby="board-title">
+      <div class="panel board-main">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Today's board</p>
+            <h2 id="board-title">Focus list</h2>
+          </div>
+          <div class="clock" aria-label="Current UTC time">
+            <span id="clock">--:--:--</span>
+            <small id="today">UTC</small>
+          </div>
+        </div>
+
+        <form id="task-form" class="composer" autocomplete="off">
+          <label class="sr-only" for="task-input">New task</label>
+          <input id="task-input" type="text" maxlength="120" placeholder="What needs doing today?" />
+          <button class="btn primary" type="submit">Add task</button>
+        </form>
+
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button id="filter-all" class="chip active" type="button" aria-pressed="true">All</button>
+          <button id="filter-open" class="chip" type="button" aria-pressed="false">Open</button>
+          <button id="filter-done" class="chip" type="button" aria-pressed="false">Done</button>
+          <button id="clear-done" class="chip chip-ghost" type="button">Clear done</button>
+        </div>
+
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <div id="empty-state" class="empty">
+          <div class="empty-mark" aria-hidden="true">{ }</div>
+          <p id="empty-title" class="empty-title">Nothing here yet</p>
+          <p id="empty-copy" class="empty-copy">Add your first task above — or start from a small sample list.</p>
+          <button id="samples-btn" class="btn ghost small" type="button">Load sample tasks</button>
+        </div>
+      </div>
+
+      <aside class="panel side" aria-labelledby="side-title">
+        <p class="eyebrow">Progress</p>
+        <h2 id="side-title">Small steps</h2>
+
+        <div class="stats">
+          <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
+          <div class="stat"><span id="stat-open">0</span><small>Open</small></div>
+          <div class="stat stat-done"><span id="stat-done">0</span><small>Done</small></div>
+        </div>
+
+        <div id="progress-bar" class="progress" role="progressbar" aria-label="Tasks completed"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-label" class="progress-label">No tasks yet — add one to begin.</p>
+
+        <ul class="tips">
+          <li>Click the circle to mark a task done.</li>
+          <li>Click <strong>×</strong> to remove a task.</li>
+          <li>Your list is saved in this browser with <code>localStorage</code>.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- ------------------------------------------------------------- how -->
+    <section id="how" class="how">
+      <p class="eyebrow">Under the hood</p>
+      <h2>Three files. Real state.</h2>
+      <div class="cards">
+        <article class="card">
+          <span class="card-num">01</span>
+          <h3><code>index.html</code></h3>
+          <p>Semantic markup with IDs the script hooks into — form, filters, list, stats and a live UTC clock.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">02</span>
+          <h3><code>style.css</code></h3>
+          <p>CSS custom properties, a responsive layout, light and dark themes, and a blood-red accent.</p>
+        </article>
+        <article class="card">
+          <span class="card-num">03</span>
+          <h3><code>app.bs</code></h3>
+          <p>BloodScript: typed arrays and objects, JSON + localStorage persistence, DOM handles, delegated events and timers.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with BloodScript · run locally with <code>bloodscript dev .</code></p>
+  </footer>
+</body>
+</html>

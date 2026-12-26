@@ -1,0 +1,65 @@
+// BloodScript web demo: a counter with a step size, a live greeting and a theme toggle.
+// Top-level variables are module globals: event handlers read and update them.
+
+let count = 0;
+let step = 1;
+const steps: number[] = [1, 5, 10];
+let stepIndex = 0;
+
+function render(): void {
+    dom.setText("count", `${count}`);
+    if (count > 0) {
+        dom.addClass("count", "positive");
+        dom.removeClass("count", "negative");
+    } else if (count < 0) {
+        dom.addClass("count", "negative");
+        dom.removeClass("count", "positive");
+    } else {
+        dom.removeClass("count", "positive");
+        dom.removeClass("count", "negative");
+    }
+    dom.setText("step", `Step: ${step}`);
+    dom.setText("hint", count == 0 ? "At zero — use + and − to start counting." : `Counting by ${step}: now at ${count}.`);
+}
+
+function increment(): void {
+    count += step;
+    render();
+}
+
+function decrement(): void {
+    count -= step;
+    render();
+}
+
+function reset(): void {
+    count = 0;
+    render();
+}
+
+function cycleStep(): void {
+    stepIndex = (stepIndex + 1) % steps.length;
+    step = steps[stepIndex];
+    render();
+}
+
+function updateGreeting(): void {
+    const name = dom.getValue("name");
+    dom.setText("greeting", name.length > 0 ? `Hello, ${name}!` : "Hello, stranger!");
+}
+
+function toggleTheme(): void {
+    dom.toggleClass("page", "dark");
+    dom.setText("theme", dom.hasClass("page", "dark") ? "Switch to light mode" : "Toggle dark mode");
+}
+
+// Wire events and draw the initial state.
+dom.on("inc", "click", increment);
+dom.on("dec", "click", decrement);
+dom.on("reset", "click", reset);
+dom.on("step", "click", cycleStep);
+dom.on("name", "input", updateGreeting);
+dom.on("theme", "click", toggleTheme);
+
+render();
+updateGreeting();

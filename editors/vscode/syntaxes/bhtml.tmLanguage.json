@@ -1,0 +1,41 @@
+{
+  "name": "BloodScript HTML",
+  "scopeName": "text.html.bhtml",
+  "fileTypes": ["bhtml"],
+  "patterns": [
+    { "include": "#bhtml-blocks" },
+    { "include": "text.html.basic" }
+  ],
+  "repository": {
+    "bhtml-blocks": {
+      "patterns": [
+        {
+          "name": "meta.embedded.block.bloodscript.bhtml",
+          "begin": "(<\\?blood>)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.section.embedded.begin.bhtml" }
+          },
+          "end": "(<blood\\?>)",
+          "endCaptures": {
+            "1": { "name": "punctuation.section.embedded.end.bhtml" }
+          },
+          "contentName": "source.bloodscript",
+          "patterns": [{ "include": "source.bloodscript" }]
+        },
+        {
+          "name": "meta.embedded.line.bloodscript.bhtml",
+          "begin": "(<\\?blood!=|<\\?blood=)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.section.embedded.begin.bhtml" }
+          },
+          "end": "(<blood\\?>)",
+          "endCaptures": {
+            "1": { "name": "punctuation.section.embedded.end.bhtml" }
+          },
+          "contentName": "source.bloodscript",
+          "patterns": [{ "include": "source.bloodscript" }]
+        }
+      ]
+    }
+  }
+}

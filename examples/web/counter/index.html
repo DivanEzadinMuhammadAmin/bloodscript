@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BloodScript Counter</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body id="page">
+  <main class="card">
+    <p class="eyebrow">BloodScript &middot; web demo</p>
+    <h1>Counter</h1>
+
+    <output id="count" class="count" aria-live="polite">0</output>
+    <p id="hint" class="hint"></p>
+
+    <div class="row" role="group" aria-label="Counter controls">
+      <button id="dec" class="btn" type="button" aria-label="Decrease">&minus;</button>
+      <button id="inc" class="btn primary" type="button" aria-label="Increase">+</button>
+      <button id="reset" class="btn" type="button">Reset</button>
+    </div>
+    <button id="step" class="btn wide" type="button">Step: 1</button>
+
+    <hr />
+
+    <label class="field" for="name">
+      <span>Your name</span>
+      <input id="name" type="text" value="World" autocomplete="off" />
+    </label>
+    <p id="greeting" class="greeting">Hello, World!</p>
+
+    <button id="theme" class="btn ghost wide" type="button">Toggle dark mode</button>
+  </main>
+  <footer class="foot">Built with BloodScript &mdash; DOM, events and state</footer>
+</body>
+</html>

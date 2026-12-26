@@ -1,0 +1,79 @@
+/// Word statistics: optionals, maps, arrays, callbacks, switch and try/catch.
+/// MIT licensed sample written for the BloodScript Linguist submission.
+
+const SAMPLE = "the quick brown fox jumps over the lazy dog the end";
+
+function splitWords(text: string): string[] {
+    const parts = text.split(" ");
+    let words: string[] = [];
+    for (const part of parts) {
+        const clean = part.trim().toLowerCase();
+        if (clean.length > 0) {
+            words.push(clean);
+        }
+    }
+    return words;
+}
+
+function tally(words: string[]): Map<string, number> {
+    let counts: Map<string, number> = mapNew();
+    for (const word of words) {
+        const current = counts.get(word) ?? 0;
+        counts.set(word, current + 1);
+    }
+    return counts;
+}
+
+function describe(count: number): string {
+    switch (count) {
+        case 1:
+            return "once";
+        case 2:
+            return "twice";
+        default:
+            return `${count} times`;
+    }
+}
+
+function longest(words: string[]): string? {
+    let best = "";
+    for (const word of words) {
+        if (word.length > best.length) {
+            best = word;
+        }
+    }
+    return best.length > 0 ? best : null;
+}
+
+function safeDivide(a: number, b: number): number {
+    try {
+        if (b == 0) {
+            throw "division by zero";
+        }
+        return a / b;
+    } catch (err) {
+        console.log("caught: " + err);
+        return 0;
+    }
+}
+
+let words = splitWords(SAMPLE);
+let counts = tally(words);
+let unique: Set<string> = setNew();
+for (const word of words) {
+    unique.add(word);
+}
+let lengths = words.map((word) => word.length);
+let longWords = words.filter((word) => word.length > 4).slice(0, 3);
+let top = counts.keys().slice(0, 3);
+
+console.log(`words: ${words.length}, unique: ${unique.size}`);
+console.log("top: " + top.join(", "));
+console.log("lengths: " + lengths.join(","));
+console.log("long: " + longWords.join(", "));
+console.log("the appears " + describe(counts.get("the") ?? 0));
+let rare = longest(top);
+if (rare != null) {
+    console.log("longest of top: " + rare);
+}
+console.log(`safeDivide(9, 3) = ${safeDivide(9, 3)}`);

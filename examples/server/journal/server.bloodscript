@@ -1,0 +1,176 @@
+// BloodScript server-mode demo: a small full-stack journal with SQLite, accounts, CSRF-protected forms,
+// avatar uploads and fault containment (a failing handler returns 500 while the server keeps serving).
+// Build: bloodscript build server.bloodscript --target server -o journal.exe
+// Run:   journal.exe   (PORT, WORKERS, SHUTDOWN_TOKEN, LOG_REQUESTS and other env vars are optional)
+
+dbOpen("journal.db");
+dbScript("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, pw TEXT NOT NULL, avatar_type TEXT NOT NULL DEFAULT '')");
+dbScript("CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL)");
+
+const siteTitle = "Journal";
+
+function home(): void {
+    const entries = dbQuery("SELECT author, title, body FROM entries ORDER BY id DESC", [], { author: "", title: "", body: "" });
+    const user = session.get("user");
+    const token = csrfToken();
+    const body = render("views/index.html", {
+        title: siteTitle,
+        user: user,
+        loggedIn: user.length > 0,
+        entries: entries,
+        hasEntries: entries.length > 0,
+        csrf: token,
+    });
+    res.html(body);
+}
+
+function register(): void {
+    const name = req.form("name").trim();
+    const pw = req.form("pw");
+    if (name.length < 2 || name.length > 32 || name.contains("/") || name.contains("..") || name.contains("\\") || name.contains(" ")) {
+        res.status(400);
+        res.text("name must be 2-32 characters without spaces or slashes");
+        return;
+    }
+    if (pw.length < 6) {
+        res.status(400);
+        res.text("password must be at least 6 characters");
+        return;
+    }
+    const n = dbExec("INSERT INTO users(name, pw) VALUES(?, ?)", [name, hashPassword(pw)]);
+    if (n < 0) {
+        res.status(409);
+        res.text("that name is already taken");
+        return;
+    }
+    session.set("user", name);
+    res.redirect("/", 303);
+}
+
+function login(): void {
+    const name = req.form("name").trim();
+    const pw = req.form("pw");
+    const rows = dbQuery("SELECT pw FROM users WHERE name = ?", [name], { pw: "" });
+    if (rows.length == 1 && verifyPassword(pw, rows[0].pw)) {
+        session.set("user", name);
+        res.redirect("/", 303);
+        return;
+    }
+    res.status(401);
+    res.text("wrong name or password");
+}
+
+function logout(): void {
+    session.destroy();
+    res.redirect("/", 303);
+}
+
+function newEntry(): void {
+    const user = session.get("user");
+    if (user.length == 0) {
+        res.status(401);
+        res.text("log in first");
+        return;
+    }
+    if (!csrfCheck(req.form("csrf"))) {
+        res.status(403);
+        res.text("bad or missing CSRF token");
+        return;
+    }
+    const title = req.form("title").trim();
+    const text = req.form("body").trim();
+    if (title.length == 0 || text.length == 0) {
+        res.status(400);
+        res.text("title and body are required");
+        return;
+    }
+    const n = dbExec("INSERT INTO entries(author, title, body) VALUES(?, ?, ?)", [user, title, text]);
+    if (n < 0) {
+        res.status(500);
+        res.text("could not save the entry");
+        return;
+    }
+    res.redirect("/", 303);
+}
+
+function uploadAvatar(): void {
+    const user = session.get("user");
+    if (user.length == 0) {
+        res.status(401);
+        res.text("log in first");
+        return;
+    }
+    if (!csrfCheck(req.form("csrf"))) {
+        res.status(403);
+        res.text("bad or missing CSRF token");
+        return;
+    }
+    const data = req.file("avatar");
+    const kind = req.fileType("avatar");
+    if (bytesLen(data) == 0) {
+        res.status(400);
+        res.text("no file uploaded");
+        return;
+    }
+    if (!kind.startsWith("image/")) {
+        res.status(415);
+        res.text("only image uploads are accepted");
+        return;
+    }
+    if (bytesLen(data) > 262144) {
+        res.status(413);
+        res.text("image too large (256 KB max)");
+        return;
+    }
+    const saved = fileWriteBytes("uploads/" + user + ".bin", data);
+    if (!saved) {
+        res.status(500);
+        res.text("could not store the upload (does the uploads/ directory exist?)");
+        return;
+    }
+    dbExec("UPDATE users SET avatar_type = ? WHERE name = ?", [kind, user]);
+    res.redirect("/", 303);
+}
+
+function avatar(): void {
+    const name = req.param("name");
+    const rows = dbQuery("SELECT avatar_type FROM users WHERE name = ?", [name], { avatar_type: "" });
+    if (rows.length != 1 || rows[0].avatar_type.length == 0) {
+        res.status(404);
+        res.text("no avatar");
+        return;
+    }
+    const data = fileReadBytes("uploads/" + name + ".bin");
+    if (bytesLen(data) == 0) {
+        res.status(404);
+        res.text("no avatar");
+        return;
+    }
+    res.bytes(data, rows[0].avatar_type);
+}
+
+function divide(a: number, b: number): number {
+    return a / b;
+}
+
+// Deliberate failure demo: /boom?by=0 divides by zero -> 500 Internal Server Error + log line, server stays up.
+function boom(): void {
+    const by = parseInt(req.query("by"));
+    res.text("100 / " + by + " = " + divide(100, by));
+}
+
+function health(): void {
+    res.json("{\"ok\": true}");
+}
+
+route("GET", "/", home);
+route("POST", "/register", register);
+route("POST", "/login", login);
+route("POST", "/logout", logout);
+route("POST", "/entries", newEntry);
+route("POST", "/avatar", uploadAvatar);
+route("GET", "/avatars/{name}", avatar);
+route("GET", "/boom", boom);
+route("GET", "/health", health);
+static("/assets", "public");
+listen(8080);

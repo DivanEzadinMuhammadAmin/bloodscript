@@ -1,0 +1,29 @@
+// Standard library tour: Math, string methods, array join, parseInt/parseFloat.
+console.log("abs: " + Math.abs(-7) + " " + Math.abs(-2.5));
+console.log("min/max: " + Math.min(3, 9) + " " + Math.max(3, 9) + " " + Math.min(1.5, 0.25) + " " + Math.max(1.5, 0.5));
+console.log("sqrt: " + Math.sqrt(2.25));
+console.log("floor/ceil/round: " + (Math.floor(2.75) == 2.0) + " " + (Math.ceil(2.25) == 3.0) + " " + (Math.round(2.5) == 3.0));
+
+const s = "  Hello, BloodScript!  ";
+console.log(`trim: [${s.trim()}]`);
+console.log("startsWith/endsWith: " + s.trim().startsWith("Hello") + " " + s.trim().endsWith("!"));
+console.log("contains: " + s.contains("Blood") + " " + s.contains("blood"));
+console.log("indexOf: " + s.indexOf("Blood") + " " + s.indexOf("nope"));
+console.log("replace: " + s.trim().replace("Blood", "WEB"));
+console.log("split + join: " + s.trim().split(", ").join(" | "));
+
+const csv = "red,green,blue";
+const parts = csv.split(",");
+console.log(`parts: ${parts.length} -> ${parts[0]}, ${parts[2]}`);
+
+console.log("parseInt: " + parseInt("42") + " " + parseInt(" -17 ") + " " + parseInt("abc") + " " + parseInt("3.9"));
+console.log("parseFloat: " + parseFloat("2.5") + " " + parseFloat(" -0.25 ") + " " + (parseFloat("x") == 0.0) + " " + (parseFloat("1e3") == 1000.0));
+
+let total = 0;
+for (const part of csv.split(",")) {
+    total += part.length;
+}
+console.log("total chars: " + total);
+
+console.log("jsonString: " + jsonString("a\"b\\c\nd"));
+console.log("jsonString2: " + jsonString("tab\there é"));

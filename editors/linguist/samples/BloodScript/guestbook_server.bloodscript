@@ -1,0 +1,64 @@
+// Guestbook server: routes, SQLite, sessions, CSRF-protected forms and templates.
+// MIT licensed sample written for the BloodScript Linguist submission.
+// Build: bloodscript build guestbook_server.bloodscript --target server -o guestbook.exe
+
+dbOpen("guestbook.db");
+dbScript("CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL, body TEXT NOT NULL)");
+
+const siteName = "Guestbook";
+
+function index(): void {
+    const messages = dbQuery("SELECT author, body FROM messages ORDER BY id DESC LIMIT 50", [], { author: "", body: "" });
+    const user = session.get("user");
+    const token = csrfToken();
+    const page = render("views/index.html", {
+        title: siteName,
+        user: user,
+        signedIn: user.length > 0,
+        messages: messages,
+        count: messages.length,
+        csrf: token,
+    });
+    res.html(page);
+}
+
+function signIn(): void {
+    const name = req.form("name").trim();
+    if (name.length < 2 || name.length > 32) {
+        res.status(400);
+        res.text("Please choose a name between 2 and 32 characters.");
+        return;
+    }
+    session.set("user", name);
+    res.redirect("/");
+}
+
+function postMessage(): void {
+    if (!csrfCheck(req.form("csrf"))) {
+        res.status(403);
+        res.text("Invalid CSRF token.");
+        return;
+    }
+    const author = session.get("user");
+    const body = req.form("body").trim();
+    if (author.length == 0 || body.length == 0) {
+        res.status(400);
+        res.text("Sign in and write a message first.");
+        return;
+    }
+    dbExec("INSERT INTO messages(author, body) VALUES (?, ?)", [author, body]);
+    res.redirect("/");
+}
+
+function apiMessages(): void {
+    const rows = dbQuery("SELECT author, body FROM messages ORDER BY id DESC LIMIT 20", [], { author: "", body: "" });
+    const payload = { site: siteName, count: rows.length, messages: rows };
+    res.json(JSON.stringify(payload));
+}
+
+route("GET", "/", index);
+route("POST", "/signin", signIn);
+route("POST", "/messages", postMessage);
+route("GET", "/api/messages", apiMessages);
+static("/assets", "public");
+listen(8080);

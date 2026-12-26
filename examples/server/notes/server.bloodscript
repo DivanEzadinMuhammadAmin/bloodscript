@@ -1,0 +1,107 @@
+// BloodScript server-mode demo: server-rendered HTML + JSON API + static files + persistence + sessions.
+// Build a native server:  bloodscript build server.bloodscript --target server -o notes-server.exe
+// Or build and run:       bloodscript serve server.bloodscript --port 8080
+// Notes are persisted to notes.txt (in the working directory) as one note per line.
+
+const title = "Notes";
+let notes: string[] = [];
+
+function loadNotes(): void {
+    const saved = fileRead("notes.txt", "");
+    if (saved.length > 0) {
+        for (const line of saved.split("\n")) {
+            const item = line.trim();
+            if (item.length > 0) {
+                notes.push(item);
+            }
+        }
+    }
+}
+
+function saveNotes(): void {
+    let out = "";
+    let i = 0;
+    while (i < notes.length) {
+        if (i > 0) {
+            out += "\n";
+        }
+        out += notes[i];
+        i++;
+    }
+    fileWrite("notes.txt", out);
+}
+
+function notesJson(): string {
+    let out = "[";
+    let i = 0;
+    while (i < notes.length) {
+        if (i > 0) {
+            out += ", ";
+        }
+        out += jsonString(notes[i]);
+        i++;
+    }
+    out += "]";
+    return out;
+}
+
+function home(): void {
+    const count = notes.length;
+    const body = render("views/index.html", { title: title, count: count, notes: notes, hasNotes: count > 0 });
+    res.html(body);
+}
+
+function apiList(): void {
+    res.json(notesJson());
+}
+
+function apiAdd(): void {
+    // Accepts both HTML form posts (application/x-www-form-urlencoded) and JSON bodies ({"text": "..."}).
+    let raw = req.form("text");
+    if (req.header("content-type").contains("json")) {
+        raw = req.json("text");
+    }
+    const text = raw.trim();
+    if (text.length == 0) {
+        res.status(400);
+        res.json("{\"error\": " + jsonString("text is required") + "}");
+        return;
+    }
+    notes.push(text);
+    saveNotes();
+    if (req.header("content-type").contains("json")) {
+        res.status(201);
+        res.header("X-Note-Count", `${notes.length}`);
+        res.json("{\"added\": " + jsonString(text) + ", \"count\": " + notes.length + "}");
+    } else {
+        res.redirect("/");
+    }
+}
+
+// Cookie-backed session demo: counts visits per browser session (in-memory, resets when the server restarts).
+function visits(): void {
+    let count = parseInt(session.get("visits"));
+    count += 1;
+    session.set("visits", `${count}`);
+    res.text(`Visits in this session: ${count}`);
+}
+
+function hello(): void {
+    const name = req.param("name");
+    res.text("Hello, " + name + "!");
+}
+
+function about(): void {
+    res.text("BloodScript server mode - compiled by Blood.");
+}
+
+loadNotes();
+
+route("GET", "/", home);
+route("GET", "/api/notes", apiList);
+route("POST", "/api/notes", apiAdd);
+route("GET", "/visits", visits);
+route("GET", "/hello/{name}", hello);
+route("GET", "/about", about);
+static("/assets", "public");
+listen(8080);
